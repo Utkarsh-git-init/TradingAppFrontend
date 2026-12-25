@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/auth/UseAuth.jsx";
 
 function Homepage() {
     const [market, setMarket] = useState(null);
@@ -7,6 +8,22 @@ function Homepage() {
     const [loading, setLoading] = useState(true);
 
     const baseUrl = import.meta.env.VITE_API_BASE_URL;
+
+
+    const { user } = useAuth();
+    const [summary, setSummary] = useState(null);
+
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        if (!user || !token) return;
+
+        fetch(`${baseUrl}/portfolio/summary`, {
+            headers: { Authorization: `Bearer ${token}` },
+        })
+            .then((res) => (res.ok ? res.json() : null))
+            .then(setSummary)
+            .catch(console.error);
+    }, [user, baseUrl]);
 
     const [priceData, setPriceData] = useState({
         current: new Map(),
@@ -151,7 +168,7 @@ function Homepage() {
     }
 
     return (
-        <main className="min-h-screen px-3 py-5 sm:px-5 sm:py-6 md:px-8 lg:px-10">
+        <main className="mx-auto min-h-screen w-full px-3 py-5 sm:px-5 sm:py-6 md:px-8 lg:max-w-7xl lg:px-10 xl:max-w-[1280px]">
             {/* HERO */}
             <section className="mb-6 sm:mb-8">
                 <div className="flex items-end justify-between gap-4">
@@ -182,6 +199,53 @@ function Homepage() {
                     </div>
                 </div>
             </section>
+
+            {user && summary && (
+                <Link
+                    to="/dashboard"
+                    className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white px-4 py-3.5 transition hover:border-zinc-300 dark:border-zinc-700/60 dark:bg-zinc-800/40 dark:hover:border-zinc-600 sm:rounded-2xl sm:px-5"
+                >
+                    <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+                        <div>
+                            <p className="text-[10px] uppercase tracking-wide text-zinc-500">
+                                Portfolio Value
+                            </p>
+                            <p className="font-mono text-base font-bold tabular-nums text-zinc-900 dark:text-white">
+                                ₹{formatPrice(summary.totalPortfolioValue)}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-[10px] uppercase tracking-wide text-zinc-500">
+                                Unrealized P&L
+                            </p>
+                            <p
+                                className={`font-mono text-base font-bold tabular-nums ${
+                                    summary.unrealizedProfitLoss >= 0
+                                        ? "text-[#00C853]"
+                                        : "text-[#FF1744]"
+                                }`}
+                            >
+                                {summary.unrealizedProfitLoss >= 0 ? "+" : ""}₹
+                                {formatPrice(summary.unrealizedProfitLoss)}
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-[10px] uppercase tracking-wide text-zinc-500">
+                                Available Cash
+                            </p>
+                            <p className="font-mono text-base font-bold tabular-nums text-zinc-900 dark:text-white">
+                                ₹{formatPrice(summary.availableBalance)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+            Open Dashboard →
+        </span>
+                </Link>
+            )}
 
             {/* MARKET OVERVIEW */}
             {market && (

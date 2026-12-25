@@ -2,6 +2,7 @@ import Graph from "./graph/Graph.jsx";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import PriceRange from "./PriceRange.jsx";
+import OrderForm from "./OrderForm.jsx";
 
 function CompanyPage() {
     const [company, setCompany] = useState(null);
@@ -80,7 +81,7 @@ function CompanyPage() {
     };
 
     return (
-        <main className="min-h-screen w-full px-3 py-5 sm:px-5 sm:py-6 md:px-8 lg:px-10">
+        <main className="mx-auto min-h-screen w-full px-3 py-5 sm:px-5 sm:py-6 md:px-8 lg:max-w-7xl lg:px-10 xl:max-w-[1280px]">
             {/* ================= COMPANY HEADER ================= */}
             <div className="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-700/60 dark:bg-zinc-800/40 sm:p-6">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -149,6 +150,17 @@ function CompanyPage() {
                         companySymbol={company.symbol}
                         companyId={company.id}
                         currentPrice={currentPrice}
+                    />
+                </div>
+            </div>
+
+            {/* ================= ORDER FORM ================= */}
+            <div className="mb-6 grid gap-6">
+                <div>
+                    <OrderForm
+                        companyId={company.id}
+                        currentPrice={currentPrice ?? company.currentPrice}
+                        currency={company.currency}
                     />
                 </div>
             </div>

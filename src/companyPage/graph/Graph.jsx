@@ -13,7 +13,7 @@ function Graph({ companySymbol, companyId, currentPrice }) {
     const baseUrl = import.meta.env.VITE_API_BASE_URL;
 
     const [interval, setInterval] = useState("1h");
-    const [chartType, setChartType] = useState("area");
+    const [chartType, setChartType] = useState("candle");
     const [candles, setCandles] = useState([]);
 
     const intervals = ["1h", "6h", "24h", "1w", "1m"];
